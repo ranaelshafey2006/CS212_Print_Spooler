@@ -139,7 +139,20 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="JobBST.h" />
+    <ClInclude Include="PrinterList.h" />
     <ClInclude Include="PrintJob.h" />
+    <ClInclude Include="Queue.h" />
+    <ClInclude Include="Sorting.h" />
+    <ClInclude Include="Stack.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="JobBST.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="PrinterList.cpp" />
+    <ClCompile Include="Queue.cpp" />
+    <ClCompile Include="Sorting.cpp" />
+    <ClCompile Include="Stack.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
