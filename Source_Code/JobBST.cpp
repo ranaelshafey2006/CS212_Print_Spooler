@@ -25,6 +25,20 @@ bool JobBST::insertJob(const PrintJob& job)
     return true;
 }
 
+const PrintJob* JobBST::searchJob(int id) const
+{
+    const BSTNode* node = root;
+    while (node != nullptr)
+    {
+        if (id == node->job.jobID)
+        {
+            return &node->job;
+        }
+        node = id < node->job.jobID ? node->left : node->right;
+    }
+    return nullptr;
+}
+
 PrintJob* JobBST::searchJob(int id)
 {
     BSTNode* node = root;
