@@ -3,18 +3,14 @@
 
 #include "PrintJob.h"
 class printerList {
-        struct printer
-    {
-        int data;
+    struct printer {
+        int id;
         printer* next;
     };
 public:
-    void insertBeginning(printer*& head, int value);
-    void insertEnd(printer*& head, int value);
-    void insertPosition(printer*& head, int value, int position);
-    void deleteBeginning(printer*& head);
-    void deleteEnd(printer*& head);
-    void deletePosition(printer* head, int position);
-    void display(printer* head);
+    void insertprinter();
+    void deleteprinter();
+    void searchprinter();
+    void displayprinter();
 };
 #endif
