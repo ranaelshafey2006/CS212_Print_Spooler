@@ -13,7 +13,7 @@ public:
     JobBST& operator=(const JobBST&) = delete;
 
     bool insertJob(const PrintJob& job);
-    const PrintJob* searchJob(int id) const;
+    PrintJob* searchJob(int id);
     bool deleteJob(int id);
     void displayJobs() const;
     void inorder() const;
