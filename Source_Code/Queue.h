@@ -2,7 +2,39 @@
 #define QUEUE_H
 
 #include "PrintJob.h"
+#include <iostream>
+#include <string>
 
-// The Queue class is written here by its owner
+struct queueNode { 
+	PrintJob data;
+	queueNode* next;
+	queueNode(PrintJob job);
+};
+
+
+class jobQueue {
+private:
+	queueNode* frontnode;
+	queueNode* rearnode;
+	int count;
+
+public:
+	jobQueue();
+
+	bool isEmpty();
+	int size();
+
+	void enqueue(PrintJob job);
+	PrintJob dequeue();
+
+
+	PrintJob front();
+
+	
+	void displayqueue();
+
+	~jobQueue();
+};
 
 #endif
+
