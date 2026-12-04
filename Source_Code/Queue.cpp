@@ -35,6 +35,7 @@ void jobQueue::enqueue(PrintJob job) {
 	count++;
 }
 
+
 PrintJob jobQueue::dequeue() {
 	if (isEmpty()) {
 		cout << "queue is empty there is nothing to dequeue.";
