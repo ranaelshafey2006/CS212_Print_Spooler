@@ -62,7 +62,6 @@ bool JobQueue::front(PrintJob& out) const
     out = frontNode->data;
     return true;
 }
-
 void JobQueue::displayQueue() const
 {
     if (isEmpty())
