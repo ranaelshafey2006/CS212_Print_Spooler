@@ -120,4 +120,5 @@ void JobQueue::displayQueue() const
         current = current->next;
         pos++;
     }
+
 }
