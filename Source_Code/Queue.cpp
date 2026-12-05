@@ -1,86 +1,85 @@
-#include"Queue.h"
+#include "Queue.h"
+#include <iostream>
 using namespace std;
 
-queueNode::queueNode(PrintJob job) {
-	data = job;
-	next = nullptr;
+JobQueue::JobQueue() : frontNode(nullptr), rearNode(nullptr), count(0) {}
+
+JobQueue::~JobQueue()
+{
+    PrintJob tmp{};
+    while (dequeue(tmp)) {}
 }
 
-jobQueue::jobQueue() {
-	frontnode = nullptr;
-	rearnode = nullptr;
-	count = 0;
+bool JobQueue::isEmpty() const
+{
+    return frontNode == nullptr;
 }
 
-bool jobQueue::isEmpty() {
-	return (frontnode == nullptr);
+int JobQueue::size() const
+{
+    return count;
 }
 
-int jobQueue::size() {
-	return count;
+bool JobQueue::enqueue(PrintJob job)
+{
+    if (job.jobID < 1 || job.numberOfPages < 1)
+        return false;
+
+    if (job.status == "")
+        job.status = "Waiting";
+
+    QueueNode* newNode = new QueueNode(job);
+    if (isEmpty())
+        frontNode = rearNode = newNode;
+    else
+    {
+        rearNode->next = newNode;
+        rearNode = newNode;
+    }
+    count++;
+    return true;
 }
 
-void jobQueue::enqueue(PrintJob job) {
-	if (job.status == "") {
-		job.status = "Waiting";
-	}
-	queueNode* newnode = new queueNode(job);
-	if (isEmpty()) {
-		frontnode = rearnode = newnode;
-	}
-	else {
-		rearnode->next = newnode;
-		rearnode = newnode;
-	}
-	count++;
+bool JobQueue::dequeue(PrintJob& out)
+{
+    if (isEmpty())
+        return false;
+
+    QueueNode* temp = frontNode;
+    out = frontNode->data;
+    frontNode = frontNode->next;
+    if (frontNode == nullptr)
+        rearNode = nullptr;
+    delete temp;
+    count--;
+    return true;
 }
 
-
-PrintJob jobQueue::dequeue() {
-	if (isEmpty()) {
-		cout << "queue is empty there is nothing to dequeue.";
-		return PrintJob{};
-	}
-	queueNode* temp = frontnode;
-	PrintJob deletedjob = frontnode->data;
-	frontnode = frontnode->next;
-	if (frontnode == nullptr) {
-		rearnode = nullptr;
-	}
-	delete temp;
-	count--;
-	return deletedjob;
+bool JobQueue::front(PrintJob& out) const
+{
+    if (isEmpty())
+        return false;
+    out = frontNode->data;
+    return true;
 }
 
-PrintJob jobQueue::front() {
-	if (isEmpty()) {
-		cout << "queue is empty  \n ";
-		return PrintJob{};
-	}
-	return frontnode->data;
-}
-
-
-void jobQueue::displayqueue() {
-	if (isEmpty()) {
-		cout << "queue is empty there is nothing to display";
-		return;
-	}
-	cout << "waiting print jobs :  " << count << "\n";
-	queueNode* current = frontnode;
-	int pos = 1;
-	while (current != nullptr) {
-		cout << pos << "id: " << current->data.jobID << "\n";
-		cout << " filename : " << current->data.fileName << "\n";
-		cout << " Pages: " << current->data.numberOfPages << "\n";
-		cout << " Status: " << current->data.status << "\n";
-		current = current->next;
-		pos++;
-	}
-}
-
-jobQueue::~jobQueue() {
-	while (!isEmpty()) {
-		dequeue();
-	}
+void JobQueue::displayQueue() const
+{
+    if (isEmpty())
+    {
+        cout << "Queue is empty, nothing to display.\n";
+        return;
+    }
+    cout << "Waiting print jobs: " << count << "\n";
+    QueueNode* current = frontNode;
+    int pos = 1;
+    while (current != nullptr)
+    {
+        cout << pos << ") ID: " << current->data.jobID << "\n";
+        cout << "   File: " << current->data.fileName << "\n";
+        cout << "   Pages: " << current->data.numberOfPages << "\n";
+        cout << "   Status: " << current->data.status << "\n";
+        current = current->next;
+        pos++;
+    }
 }

@@ -2,38 +2,35 @@
 #define QUEUE_H
 
 #include "PrintJob.h"
-#include <iostream>
-#include <string>
 
-struct queueNode { 
-	PrintJob data;
-	queueNode* next;
-	queueNode(PrintJob job);
-};
-
-
-class jobQueue {
-private:
-	queueNode* frontnode;
-	queueNode* rearnode;
-	int count;
-
+class JobQueue
+{
 public:
-	jobQueue();
+    JobQueue();
+    ~JobQueue();
+    JobQueue(const JobQueue&) = delete;
+    JobQueue& operator=(const JobQueue&) = delete;
 
-	bool isEmpty();
-	int size();
+    bool isEmpty() const;
+    int size() const;
 
-	void enqueue(PrintJob job);
-	PrintJob dequeue();
+    bool enqueue(PrintJob job);      // false if jobID < 1 or pages < 1
+    bool dequeue(PrintJob& out);     // false if queue is empty
+    bool front(PrintJob& out) const; // false if queue is empty
 
+    void displayQueue() const;
 
-	PrintJob front();
+private:
+    struct QueueNode
+    {
+        PrintJob data;
+        QueueNode* next;
+        QueueNode(const PrintJob& job) : data(job), next(nullptr) {}
+    };
 
-	
-	void displayqueue();
-
-	~jobQueue();
+    QueueNode* frontNode;
+    QueueNode* rearNode;
+    int count;
 };
-#endif
 
+#endif
