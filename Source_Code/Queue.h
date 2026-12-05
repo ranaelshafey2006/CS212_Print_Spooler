@@ -14,9 +14,12 @@ public:
     bool isEmpty() const;
     int size() const;
 
-    bool enqueue(PrintJob job);      // false if jobID < 1 or pages < 1
-    bool dequeue(PrintJob& out);     // false if queue is empty
-    bool front(PrintJob& out) const; // false if queue is empty
+    bool enqueue(const PrintJob& job);   
+    bool dequeue(PrintJob& out);         
+    bool front(PrintJob& out) const;     
+    bool removeByID(int jobID);         
+
+    int copyToArray(PrintJob arr[], int maxSize) const; 
 
     void displayQueue() const;
 
@@ -32,5 +35,6 @@ private:
     QueueNode* rearNode;
     int count;
 };
+
 
 #endif
