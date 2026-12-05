@@ -1,39 +1,23 @@
-#ifndef QUEUE_H
-#define QUEUE_H
+#ifndef PRINTJOB_H
+#define PRINTJOB_H
 
-#include "PrintJob.h"
+#include<string>
 
-class JobQueue
-{
-public:
-    JobQueue();
-    ~JobQueue();
-    JobQueue(const JobQueue&) = delete;
-    JobQueue& operator=(const JobQueue&) = delete;
-
-    bool isEmpty() const;
-    int size() const;
-
-    bool enqueue(const PrintJob& job);  
-    bool dequeue(PrintJob& out);         
-    bool front(PrintJob& out) const;     
-    bool removeByID(int jobID);          
-
-    int copyToArray(PrintJob arr[], int maxSize) const; 
-
-    void displayQueue() const;
-
-private:
-    struct QueueNode
-    {
-        PrintJob data;
-        QueueNode* next;
-        QueueNode(const PrintJob& job) : data(job), next(nullptr) {}
-    };
-
-    QueueNode* frontNode;
-    QueueNode* rearNode;
-    int count;
+struct PrintJob {
+	int jobID;
+	int numberOfPages;
+	std::string fileName;
+	std::string userName;
+	std::string status;   // Waiting , Printing , Completed , Cancelled
+	int printerID;        // 0 = no printer assigned yet
 };
+
+struct Printer {
+	int printerID;      // unique printer number (starts from 1)
+	std::string printerName;
+	std::string status;  // Available , Offline , Busy 
+};
+
+const int MAX_JOBS = 100;   // max jobs for fixed-size arrays (used by Sorting)
 
 #endif
