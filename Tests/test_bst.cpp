@@ -3,31 +3,31 @@
 #include <sstream>
 #include <string>
 
-int failures = 0;
+static int failures = 0;
 
-void check(const char* title, const std::string& expected, const std::string& actual)
+static void check(const char* title, const std::string& expected, const std::string& actual)
 {
-    std::cout << "=== " << title << " ===\n"
-              << "Expected: " << expected << "\nActual:   " << actual << '\n';
+    std::cout << "=== " << title << " ===\nExpected: " << expected
+              << "\nActual:   " << actual << "\nResult:   ";
     if (actual == expected)
-        std::cout << "Result:   PASS\n\n";
+        std::cout << "PASS\n\n";
     else
     {
         ++failures;
-        std::cout << "Result:   FAIL\n\n";
+        std::cout << "FAIL\n\n";
     }
 }
 
-std::string jobId(const Node* node)
+static PrintJob makeJob(int id, const std::string& name, int pages)
 {
-    return node == nullptr ? "missing" : std::to_string(node->jobID);
+    return PrintJob{id, pages, name, "Tester", "Waiting", 0};
 }
 
-std::string displayedIds(Node* root)
+static std::string displayedIds(const JobBST& tree)
 {
     std::ostringstream printed;
-    std::streambuf* original = std::cout.rdbuf(printed.rdbuf());
-    displayJobs(root);
+    auto* original = std::cout.rdbuf(printed.rdbuf());
+    tree.displayJobs();
     std::cout.rdbuf(original);
 
     std::string ids;
@@ -48,51 +48,51 @@ std::string displayedIds(Node* root)
 
 int main()
 {
-    Node* root = nullptr;
-    root = deleteJob(root, 42);
-    check("Empty tree: search / delete / display", "missing / missing / empty",
-          jobId(searchJob(root, 42)) + " / " + jobId(root) + " / " + displayedIds(root));
+    JobBST tree;
+    check("Empty tree: search / delete / display", "missing / false / empty",
+          std::string(tree.searchJob(42) == nullptr ? "missing" : "found") + " / " +
+          (tree.deleteJob(42) ? "true" : "false") + " / " + displayedIds(tree));
 
-    root = insertJob(root, 42, "first.pdf", 3);
-    const Node* found = searchJob(root, 42);
-    const std::string foundJob = found == nullptr ? "missing" :
-        jobId(found) + " / " + found->fileName + " / " + std::to_string(found->pages);
-    root = deleteJob(root, 42);
-    check("Single job: insert / find / delete", "42 / first.pdf / 3 / empty",
-          foundJob + " / " + displayedIds(root));
+    tree.insertJob(makeJob(42, "first.pdf", 3));
+    const PrintJob* found = tree.searchJob(42);
+    const std::string job = found == nullptr ? "missing" :
+        std::to_string(found->jobID) + " / " + found->fileName + " / " +
+        std::to_string(found->numberOfPages);
+    const std::string removed = tree.deleteJob(42) ? "true" : "false";
+    check("Single job: insert / search / delete", "42 / first.pdf / 3 / true / empty",
+          job + " / " + removed + " / " + displayedIds(tree));
 
-    root = insertJob(root, 50, "root.pdf", 5);
-    root = insertJob(root, 20, "left.pdf", 2);
-    root = insertJob(root, 80, "right.pdf", 8);
-    root = insertJob(root, 60, "successor.pdf", 6);
-    check("Multiple jobs: in-order display", "20 50 60 80", displayedIds(root));
+    tree.insertJob(makeJob(50, "root.pdf", 5));
+    tree.insertJob(makeJob(20, "left.pdf", 2));
+    tree.insertJob(makeJob(80, "right.pdf", 8));
+    tree.insertJob(makeJob(60, "successor.pdf", 6));
+    check("Multiple jobs: in-order display", "20 50 60 80", displayedIds(tree));
+    const PrintJob* low = tree.searchJob(20);
+    const PrintJob* high = tree.searchJob(80);
     check("Boundary IDs: minimum and maximum", "20 / 80",
-          jobId(findMin(root)) + " / " + jobId(searchJob(root, 80)));
+          (low ? std::to_string(low->jobID) : "missing") + " / " +
+          (high ? std::to_string(high->jobID) : "missing"));
 
-    std::ostringstream duplicate;
-    std::streambuf* original = std::cout.rdbuf(duplicate.rdbuf());
-    root = insertJob(root, 20, "duplicate.pdf", 9);
-    std::cout.rdbuf(original);
-    found = searchJob(root, 20);
-    const std::string filename = found == nullptr ? "missing" : found->fileName;
-    const std::string duplicateNotice = duplicate.str().find("Job ID already exists.") == std::string::npos ?
-        "no warning" : "duplicate warning";
-    check("Duplicate ID", "duplicate warning / 20 50 60 80 / left.pdf",
-          duplicateNotice + " / " + displayedIds(root) + " / " + filename);
+    const std::string duplicate = tree.insertJob(makeJob(20, "duplicate.pdf", 9)) ? "true" : "false";
+    found = tree.searchJob(20);
+    check("Duplicate ID", "false / 20 50 60 80 / left.pdf",
+          duplicate + " / " + displayedIds(tree) + " / " + (found ? found->fileName : "missing"));
 
-    root = deleteJob(root, 99);
-    check("Invalid ID: search and delete", "missing / 20 50 60 80",
-          jobId(searchJob(root, 99)) + " / " + displayedIds(root));
+    const std::string missing = tree.searchJob(99) == nullptr ? "missing" : "found";
+    const std::string invalid = tree.deleteJob(99) ? "true" : "false";
+    check("Invalid ID: search and delete", "missing / false / 20 50 60 80",
+          missing + " / " + invalid + " / " + displayedIds(tree));
 
-    root = deleteJob(root, 50);
-    check("Delete root with two children", "60 / 20 60 80 / missing",
-          jobId(root) + " / " + displayedIds(root) + " / " + jobId(searchJob(root, 50)));
+    const std::string deleted = tree.deleteJob(50) ? "true" : "false";
+    check("Delete root with two children", "true / 20 60 80 / missing",
+          deleted + " / " + displayedIds(tree) + " / " +
+          (tree.searchJob(50) == nullptr ? "missing" : "found"));
 
-    root = deleteJob(root, 20);
-    root = deleteJob(root, 80);
-    check("Delete smallest and largest jobs", "60", displayedIds(root));
+    const std::string deleteLow = tree.deleteJob(20) ? "true" : "false";
+    const std::string deleteHigh = tree.deleteJob(80) ? "true" : "false";
+    check("Delete smallest and largest jobs", "true / true / 60",
+          deleteLow + " / " + deleteHigh + " / " + displayedIds(tree));
 
-    clearTree(root);
     std::cout << "Summary: " << failures << " failed out of 8 tests\n";
     return failures == 0 ? 0 : 1;
 }
