@@ -1,163 +1,177 @@
+#include "JobBST.h"
+
 #include <iostream>
-#include"JobBST.h"
 
-
-using namespace std;
-
-//Creat Node
-
-Node* creatNode(int id, string name, int pages)
+JobBST::~JobBST()
 {
-	Node* newNode = new Node;
-
-	newNode->jobID = id;
-	newNode->fileName = name;
-	newNode->pages = pages;
-
-	newNode->left = nullptr;
-	newNode->right = nullptr;
-
-	return  newNode;
+    clearTree();
 }
 
-//Insert Job
-
-Node* insertJob(Node* root, int id, string name, int pages)
+bool JobBST::insertJob(const PrintJob& job)
 {
-	if (root == nullptr)
-	{
-		return creatNode(id, name, pages);
-	}
-	if (id < root->jobID)
-	{
-		root->left = insertJob(root->left, id, name, pages);
-	}
-	else if (id > root->jobID)
-	{
-		root->right = insertJob(root->right, id, name, pages);
+    BSTNode** link = &root;
+    while (*link != nullptr)
+    {
+        const int currentId = (*link)->job.jobID;
+        if (job.jobID == currentId)
+        {
+            return false;
+        }
+        link = job.jobID < currentId ? &(*link)->left : &(*link)->right;
+    }
 
-	}
-	else
-	{
-		cout << " Job ID already exists. " << "\n";
-	}
-
-	return root;
-} 
-
-//Search Job
-
-Node* searchJob(Node* root, int id)
-{
-	if (root == nullptr)
-	{
-		return nullptr;
-	}
-	if (root->jobID == id)
-	{
-		return root;
-	}
-	if (id < root->jobID)
-	{
-		return searchJob(root->left, id);
-	}
-	else
-	{
-		return searchJob(root->right, id);
-	}
+    *link = new BSTNode{job};
+    ++jobCount;
+    return true;
 }
 
-// Display Jobs
-
-void displayJobs(Node* root)
+const PrintJob* JobBST::searchJob(int id) const
 {
-	if (root == nullptr)
-	{
-		return;
-	}
-
-	displayJobs(root->left);
-
-	cout << " Job ID : " << root->jobID << "\n";
-	cout << " File Name : " << root->fileName << "\n";
-	cout << " Pages : " << root->pages << "\n";
-	cout << " -------------------------- " << "\n";
-
-	displayJobs(root->right);
+    const BSTNode* node = root;
+    while (node != nullptr)
+    {
+        if (id == node->job.jobID)
+        {
+            return &node->job;
+        }
+        node = id < node->job.jobID ? node->left : node->right;
+    }
+    return nullptr;
 }
 
-//Find Minimum
-
-Node* findMin(Node* root)
+PrintJob* JobBST::searchJob(int id)
 {
-	if (root == nullptr)
-	{
-		return nullptr;
-	}
-
-	while (root->left != nullptr)
-	{
-		root = root->left;
-	}
-
-	return root;
-
+    BSTNode* node = root;
+    while (node != nullptr)
+    {
+        if (id == node->job.jobID)
+        {
+            return &node->job;
+        }
+        node = id < node->job.jobID ? node->left : node->right;
+    }
+    return nullptr;
 }
 
-//Delete Job
-
-Node* deleteJob(Node* root, int id)
+void JobBST::displayJobs() const
 {
-	if (root == nullptr)
-	{
-		return nullptr;
-	}
-	if (id < root->jobID)
-	{
-		root->left = deleteJob(root->left, id);
-	}
-	else if (id > root->jobID)
-	{
-		root->right = deleteJob(root->right, id);
-	}
-	else
-	{
-		if (root->left == nullptr)
-		{
-			Node* temp = root->right;
-			delete root;
-			return temp;
-		}
-		if (root->right == nullptr)
-		{
-			Node* temp = root->left;
-			delete root;
-			return temp;
-		}
-		Node* temp = findMin(root->right);
-
-		root->jobID = temp->jobID;
-		root->fileName = temp->fileName;
-		root->pages = temp->pages;
-
-		root->right = deleteJob(root->right, temp->jobID);
-	}
-
-	return root;
+    inorder();
 }
 
-//Clear Tree
-
-void clearTree(Node* root)
+void JobBST::inorder() const
 {
-	if (root == nullptr)
-	{
-		return;
-	}
-
-	clearTree(root->left);
-	clearTree(root->right);
-
-	delete root;
+    inorder(root);
 }
 
+void JobBST::preorder() const
+{
+    preorder(root);
+}
+
+void JobBST::printJob(const PrintJob& job)
+{
+    std::cout << " Job ID : " << job.jobID << '\n'
+              << " File Name : " << job.fileName << '\n'
+              << " Pages : " << job.numberOfPages << '\n'
+              << " User Name : " << job.userName << '\n'
+              << " Status : " << job.status << '\n'
+              << " Printer ID : " << job.printerID << '\n'
+              << " -------------------------- \n";
+}
+
+void JobBST::inorder(const BSTNode* node)
+{
+    if (node == nullptr)
+    {
+        return;
+    }
+    inorder(node->left);
+    printJob(node->job);
+    inorder(node->right);
+}
+
+void JobBST::preorder(const BSTNode* node)
+{
+    if (node == nullptr)
+    {
+        return;
+    }
+    printJob(node->job);
+    preorder(node->left);
+    preorder(node->right);
+}
+
+JobBST::BSTNode* JobBST::findMin(BSTNode* node)
+{
+    while (node->left != nullptr)
+    {
+        node = node->left;
+    }
+    return node;
+}
+
+bool JobBST::deleteJob(int id)
+{
+    if (!deleteJob(root, id))
+    {
+        return false;
+    }
+    --jobCount;
+    return true;
+}
+
+bool JobBST::deleteJob(BSTNode*& node, int id)
+{
+    if (node == nullptr)
+    {
+        return false;
+    }
+    if (id < node->job.jobID)
+    {
+        return deleteJob(node->left, id);
+    }
+    if (id > node->job.jobID)
+    {
+        return deleteJob(node->right, id);
+    }
+
+    if (node->left != nullptr && node->right != nullptr)
+    {
+        const PrintJob successor = findMin(node->right)->job;
+        node->job = successor;
+        return deleteJob(node->right, successor.jobID);
+    }
+
+    BSTNode* removed = node;
+    node = node->left != nullptr ? node->left : node->right;
+    delete removed;
+    return true;
+}
+
+void JobBST::clearTree()
+{
+    clearTree(root);
+    root = nullptr;
+    jobCount = 0;
+}
+
+void JobBST::clearTree(BSTNode* node)
+{
+    if (node == nullptr)
+    {
+        return;
+    }
+    clearTree(node->left);
+    clearTree(node->right);
+    delete node;
+}
+
+std::size_t JobBST::size() const
+{
+    return jobCount;
+}
+
+bool JobBST::isEmpty() const
+{
+    return jobCount == 0;
+}
