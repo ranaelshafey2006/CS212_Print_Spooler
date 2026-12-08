@@ -7,13 +7,13 @@ public:
     ~PrinterList();
     PrinterList(const PrinterList&) = delete;
     PrinterList& operator=(const PrinterList&) = delete;
-    bool insertPrinter(const Printer& p);
-    bool deletePrinter(int printerID);
+    void insertPrinter(const Printer& p);
+    void deletePrinter(int printerID);
     Printer* searchPrinter(int printerID);
     Printer* getFirstAvailable();
     void displayPrinters() const;
     int size()const;
-    bool isEmpty() const;
+    int isEmpty() const;
 
 private:
     struct PrinterNode {

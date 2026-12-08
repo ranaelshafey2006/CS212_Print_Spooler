@@ -1,8 +1,8 @@
- #include"PrinterList.h"
+#include "PrinterList.h"
 #include <iostream>
 #include <string>
 using namespace std;
-PrinterList::PrinterList() :head(nullptr), count(0) {}
+PrinterList::PrinterList():head(nullptr),count(0){}
 PrinterList::~PrinterList() {
 	while (head != nullptr) {
 		PrinterNode* temp = head;
@@ -10,17 +10,25 @@ PrinterList::~PrinterList() {
 		delete temp;
 	}
 }
-bool PrinterList::insertPrinter(const Printer& p) {
-	if (p.printerID < 1)return false;
-	if (p.status != "Available" && p.status != "Busy" && p.status != "Offline") {
-		return false;
+void PrinterList::insertPrinter(const Printer& p) {
+	if (p.printerID < 1) {
+		cout << "Printer ID must be greater than 0 " << endl;
+		return;
 	}
-	PrinterNode* newNode = new PrinterNode;
-			delete newNode;
+	if (p.status != "Available" && p.status != "Busy" && p.status != "Offline") {
+		cout << "Status must be Available ,Busy,or Offline" << endl;
+		return;
+	}
+	PrinterNode* temp = head;
+	while (temp != nullptr) {
+		if (temp->data.printerID == p.printerID) {
+			cout << "This printer already exists " << endl;
 			return;
 		}
 		temp = temp->next;
 	}
+	PrinterNode* newNode = new PrinterNode;
+	newNode->data = p;
 	newNode->next = nullptr;
 	if (head == nullptr) {
 		head = newNode;
@@ -32,49 +40,72 @@ bool PrinterList::insertPrinter(const Printer& p) {
 		}
 		temp->next = newNode;
 	}
+	count++;
+	cout << "Printer added successfully" << endl;
 }
-bool PrinterList::deletePrinter(int printerID) {
+void PrinterList::deletePrinter(int printerID) {
 	if (head == nullptr) {
-		cout << "NO PRINTERS!" << endl;
+		cout << "No printers" << endl;
 		return;
 	}
-	int id;
 	PrinterNode* temp = head;
 	PrinterNode* prev = nullptr;
-	while (temp != nullptr && temp->printerID != id) {
+	while (temp != nullptr && temp->data.printerID != printerID) {
 		prev = temp;
 		temp = temp->next;
 	}
 	if (temp == nullptr) {
-		cout << "printer not found!!" << endl;
+		cout << "Printer not found" << endl;
+		return;
+	}
+	if (prev == nullptr) {
+		head = temp->next;
 	}
 	else {
-		if (prev == nullptr) {
-			head = temp->next;
-		}
-		else {
-			prev->next = temp->next;
-		}
-		delete temp;
+		prev->next = temp->next;
 	}
+	delete temp;
+	count--;
+	cout << "Printer deleted successfully" << endl;
 }
 Printer* PrinterList::searchPrinter(int printerID) {
-	int id;
 	PrinterNode* temp = head;
 	while (temp != nullptr) {
-		if (temp->printerID == id) {
-			return;
+		if (temp->data.printerID == printerID) {
+			return&temp->data;
 		}
 		temp = temp->next;
 	}
+	return nullptr;
 }
-void displayPrinter() {
+Printer* PrinterList::getFirstAvailable() {
+	PrinterNode* temp = head;
+	while (temp != nullptr) {
+		if (temp->data.status == "Available") {
+			return &temp->data;
+		}
+		temp = temp->next;
+	}
+	return nullptr;
+}
+void PrinterList::displayPrinters() const {
 	if (head == nullptr) {
-		cout << "NO PRINTERS!" << endl;
+		cout << "No printers " << endl;
 		return;
 	}
 	PrinterNode* temp = head;
+	cout << "===== All printers =====" << endl;
 	while (temp != nullptr) {
+		cout << "Printer ID: " << temp->data.printerID << endl;
+		cout << "Printer name: " << temp->data.printerName << endl;
+		cout << "Printer status: " << temp->data.status << endl;
 		temp = temp->next;
 	}
+}
+int PrinterList::size()const { return count; }
+int PrinterList::isEmpty()const {
+	if (head == nullptr) {
+		return 1;
+	}
+	return 0;
 }
