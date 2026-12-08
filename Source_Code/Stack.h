@@ -3,6 +3,31 @@
 
 #include "PrintJob.h"
 
-// The Stack class is written here by its owner
+class JobStack {
+private:
 
+	struct Node {
+		PrintJob data;
+		Node* next;
+	};
+
+	Node* top;
+	int count;
+
+
+public:
+
+	JobStack();
+	~JobStack();
+	JobStack(const JobStack&) = delete;
+	JobStack& operator=(const JobStack&) = delete;
+	bool isEmpty() const;
+	void push(const PrintJob& job);       
+	void pop(PrintJob& removedJob);       // check isEmpty() first
+	void peek(PrintJob& job) const;       // check isEmpty() first
+	int size();
+	void display() const;                 // latest first
+	
+}; 
 #endif
+
