@@ -11,13 +11,13 @@ public:
     JobQueue(const JobQueue&) = delete;
     JobQueue& operator=(const JobQueue&) = delete;
 
-    bool isEmpty() const;
+    int isEmpty() const;      // 1 if empty, 0 otherwise
     int size() const;
 
-    bool enqueue(const PrintJob& job);   // false if jobID < 1 or numberOfPages < 1
-    bool dequeue(PrintJob& out);         // false if queue is empty
-    bool front(PrintJob& out) const;     // false if queue is empty
-    bool removeByID(int jobID);          // false if not found (used for Cancel)
+    int enqueue(const PrintJob& job);    // 1 = done, 0 = invalid jobID or numberOfPages (< 1)
+    int dequeue(PrintJob& out);          // 1 = done, 0 = queue is empty
+    int front(PrintJob& out) const;      // 1 = done, 0 = queue is empty
+    int removeByID(int jobID);           // 1 = removed, 0 = not found (used for Cancel)
 
     int copyToArray(PrintJob arr[], int maxSize) const; // returns number copied
 

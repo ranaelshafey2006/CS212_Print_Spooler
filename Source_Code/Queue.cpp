@@ -10,9 +10,11 @@ JobQueue::~JobQueue()
     while (dequeue(tmp)) {}
 }
 
-bool JobQueue::isEmpty() const
+int JobQueue::isEmpty() const
 {
-    return frontNode == nullptr;
+    if (frontNode == nullptr)
+        return 1;
+    return 0;
 }
 
 int JobQueue::size() const
@@ -20,10 +22,10 @@ int JobQueue::size() const
     return count;
 }
 
-bool JobQueue::enqueue(const PrintJob& job)
+int JobQueue::enqueue(const PrintJob& job)
 {
     if (job.jobID < 1 || job.numberOfPages < 1)
-        return false;
+        return 0;
 
     QueueNode* newNode = new QueueNode(job);
     if (isEmpty())
@@ -34,13 +36,13 @@ bool JobQueue::enqueue(const PrintJob& job)
         rearNode = newNode;
     }
     count++;
-    return true;
+    return 1;
 }
 
-bool JobQueue::dequeue(PrintJob& out)
+int JobQueue::dequeue(PrintJob& out)
 {
     if (isEmpty())
-        return false;
+        return 0;
 
     QueueNode* temp = frontNode;
     out = frontNode->data;
@@ -49,18 +51,18 @@ bool JobQueue::dequeue(PrintJob& out)
         rearNode = nullptr;
     delete temp;
     count--;
-    return true;
+    return 1;
 }
 
-bool JobQueue::front(PrintJob& out) const
+int JobQueue::front(PrintJob& out) const
 {
     if (isEmpty())
-        return false;
+        return 0;
     out = frontNode->data;
-    return true;
+    return 1;
 }
 
-bool JobQueue::removeByID(int jobID)
+int JobQueue::removeByID(int jobID)
 {
     QueueNode* current = frontNode;
     QueueNode* prev = nullptr;
@@ -72,7 +74,7 @@ bool JobQueue::removeByID(int jobID)
     }
 
     if (current == nullptr)
-        return false;
+        return 0;
 
     if (prev == nullptr)
         frontNode = current->next;
@@ -84,7 +86,7 @@ bool JobQueue::removeByID(int jobID)
 
     delete current;
     count--;
-    return true;
+    return 1;
 }
 
 int JobQueue::copyToArray(PrintJob arr[], int maxSize) const
