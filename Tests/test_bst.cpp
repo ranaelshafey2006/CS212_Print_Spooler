@@ -4,9 +4,11 @@
 #include <string>
 
 static int failures = 0;
+static int testCount = 0;
 
 static void check(const char* title, const std::string& expected, const std::string& actual)
 {
+    ++testCount;
     std::cout << "=== " << title << " ===\nExpected: " << expected
               << "\nActual:   " << actual << "\nResult:   ";
     if (actual == expected)
@@ -23,11 +25,12 @@ static PrintJob makeJob(int id, const std::string& name, int pages)
     return PrintJob{id, pages, name, "Tester", "Waiting", 0};
 }
 
-static std::string displayedIds(const JobBST& tree)
+// JobBST::printJob must emit ID lines with the prefix used below.
+static std::string traversalIds(const JobBST& tree, void (JobBST::*traverse)() const)
 {
     std::ostringstream printed;
     auto* original = std::cout.rdbuf(printed.rdbuf());
-    tree.displayJobs();
+    (tree.*traverse)();
     std::cout.rdbuf(original);
 
     std::string ids;
@@ -46,12 +49,19 @@ static std::string displayedIds(const JobBST& tree)
     return ids.empty() ? "empty" : ids;
 }
 
+static std::string treeState(const JobBST& tree)
+{
+    return std::to_string(tree.size()) + " / " + (tree.isEmpty() ? "true" : "false");
+}
+
 int main()
 {
     JobBST tree;
+    const std::string emptySearch = tree.searchJob(42) == nullptr ? "missing" : "found";
+    const std::string emptyDelete = tree.deleteJob(42) ? "true" : "false";
+    const std::string emptyDisplay = traversalIds(tree, &JobBST::displayJobs);
     check("Empty tree: search / delete / display", "missing / false / empty",
-          std::string(tree.searchJob(42) == nullptr ? "missing" : "found") + " / " +
-          (tree.deleteJob(42) ? "true" : "false") + " / " + displayedIds(tree));
+          emptySearch + " / " + emptyDelete + " / " + emptyDisplay);
 
     tree.insertJob(makeJob(42, "first.pdf", 3));
     const PrintJob* found = tree.searchJob(42);
@@ -60,13 +70,13 @@ int main()
         std::to_string(found->numberOfPages);
     const std::string removed = tree.deleteJob(42) ? "true" : "false";
     check("Single job: insert / search / delete", "42 / first.pdf / 3 / true / empty",
-          job + " / " + removed + " / " + displayedIds(tree));
+          job + " / " + removed + " / " + traversalIds(tree, &JobBST::inorder));
 
     tree.insertJob(makeJob(50, "root.pdf", 5));
     tree.insertJob(makeJob(20, "left.pdf", 2));
     tree.insertJob(makeJob(80, "right.pdf", 8));
     tree.insertJob(makeJob(60, "successor.pdf", 6));
-    check("Multiple jobs: in-order display", "20 50 60 80", displayedIds(tree));
+    check("Multiple jobs: in-order display", "20 50 60 80", traversalIds(tree, &JobBST::inorder));
     const PrintJob* low = tree.searchJob(20);
     const PrintJob* high = tree.searchJob(80);
     check("Boundary IDs: minimum and maximum", "20 / 80",
@@ -76,24 +86,78 @@ int main()
     const std::string duplicate = tree.insertJob(makeJob(20, "duplicate.pdf", 9)) ? "true" : "false";
     found = tree.searchJob(20);
     check("Duplicate ID", "false / 20 50 60 80 / left.pdf",
-          duplicate + " / " + displayedIds(tree) + " / " + (found ? found->fileName : "missing"));
+          duplicate + " / " + traversalIds(tree, &JobBST::inorder) + " / " + (found ? found->fileName : "missing"));
 
     const std::string missing = tree.searchJob(99) == nullptr ? "missing" : "found";
     const std::string invalid = tree.deleteJob(99) ? "true" : "false";
     check("Invalid ID: search and delete", "missing / false / 20 50 60 80",
-          missing + " / " + invalid + " / " + displayedIds(tree));
+          missing + " / " + invalid + " / " + traversalIds(tree, &JobBST::inorder));
 
     const std::string deleted = tree.deleteJob(50) ? "true" : "false";
     check("Delete root with two children", "true / 20 60 80 / missing",
-          deleted + " / " + displayedIds(tree) + " / " +
+          deleted + " / " + traversalIds(tree, &JobBST::inorder) + " / " +
           (tree.searchJob(50) == nullptr ? "missing" : "found"));
 
     const std::string deleteLow = tree.deleteJob(20) ? "true" : "false";
     const std::string deleteHigh = tree.deleteJob(80) ? "true" : "false";
     check("Delete smallest and largest jobs", "true / true / 60",
-          deleteLow + " / " + deleteHigh + " / " + displayedIds(tree));
+          deleteLow + " / " + deleteHigh + " / " + traversalIds(tree, &JobBST::inorder));
 
-    std::cout << "Summary: " << failures << " failed out of 8 tests\n";
+    JobBST leftOnly;
+    leftOnly.insertJob(makeJob(50, "root.pdf", 1));
+    leftOnly.insertJob(makeJob(30, "parent.pdf", 1));
+    leftOnly.insertJob(makeJob(20, "child.pdf", 1));
+    const std::string leftRemoved = leftOnly.deleteJob(30) ? "true" : "false";
+
+    JobBST rightOnly;
+    rightOnly.insertJob(makeJob(50, "root.pdf", 1));
+    rightOnly.insertJob(makeJob(70, "parent.pdf", 1));
+    rightOnly.insertJob(makeJob(80, "child.pdf", 1));
+    const std::string rightRemoved = rightOnly.deleteJob(70) ? "true" : "false";
+    check("Delete a node with one child", "left: true / 20 50; right: true / 50 80",
+          "left: " + leftRemoved + " / " + traversalIds(leftOnly, &JobBST::inorder) +
+          "; right: " + rightRemoved + " / " + traversalIds(rightOnly, &JobBST::inorder));
+
+    JobBST traversalTree;
+    for (int id : {50, 20, 80, 60})
+        traversalTree.insertJob(makeJob(id, "job.pdf", 1));
+    check("Preorder traversal", "50 20 80 60", traversalIds(traversalTree, &JobBST::preorder));
+
+    JobBST counted;
+    const std::string initial = treeState(counted);
+    for (int id : {50, 20, 80, 60})
+        counted.insertJob(makeJob(id, "job.pdf", 1));
+    const std::string afterInsert = treeState(counted);
+    counted.insertJob(makeJob(20, "duplicate.pdf", 1));
+    const std::string afterDuplicate = treeState(counted);
+    counted.deleteJob(20);
+    const std::string afterDelete = treeState(counted);
+    for (int id : {50, 80, 60})
+        counted.deleteJob(id);
+    check("Size and empty state through mutations",
+          "0 / true -> 4 / false -> 4 / false -> 3 / false -> 0 / true",
+          initial + " -> " + afterInsert + " -> " + afterDuplicate +
+          " -> " + afterDelete + " -> " + treeState(counted));
+
+    PrintJob* editable = traversalTree.searchJob(60);
+    if (editable != nullptr)
+        editable->status = "Printing";
+    const JobBST& readOnly = traversalTree;
+    const PrintJob* updated = readOnly.searchJob(60);
+    check("Update status through mutable search", "Printing",
+          updated == nullptr ? "missing" : updated->status);
+
+    traversalTree.clearTree();
+    const std::string clearedSearch = traversalTree.searchJob(60) == nullptr ? "missing" : "found";
+    check("Clear a populated tree", "0 / true / missing",
+          treeState(traversalTree) + " / " + clearedSearch);
+
+    JobBST sorted;
+    for (int id : {1, 2, 3, 4, 5})
+        sorted.insertJob(makeJob(id, "job.pdf", 1));
+    check("Sorted insertion order", "1 2 3 4 5", traversalIds(sorted, &JobBST::inorder));
+
+    std::cout << "Summary: " << failures << " failed out of " << testCount << " tests\n";
     return failures == 0 ? 0 : 1;
 }
 
