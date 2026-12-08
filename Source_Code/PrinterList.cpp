@@ -1,31 +1,26 @@
-#include"PrinterList.h"
+ #include"PrinterList.h"
 #include <iostream>
 #include <string>
 using namespace std;
-struct printer {
-	int id;
-	string name;
-	string status;
-	printer* next;
-};
-printer* head = nullptr;
-void insertprinter() {
-	printer* newNode = new printer;
-	cout << "Enter printer ID:" << endl;
-	cin >> newNode->id;
-	printer* temp = head;
-	while (temp != nullptr) {
-		if (temp->id == newNode->id) {
-			cout << "This printer already exists!!" << endl;
+PrinterList::PrinterList() :head(nullptr), count(0) {}
+PrinterList::~PrinterList() {
+	while (head != nullptr) {
+		PrinterNode* temp = head;
+		head = head->next;
+		delete temp;
+	}
+}
+bool PrinterList::insertPrinter(const Printer& p) {
+	if (p.printerID < 1)return false;
+	if (p.status != "Available" && p.status != "Busy" && p.status != "Offline") {
+		return false;
+	}
+	PrinterNode* newNode = new PrinterNode;
 			delete newNode;
 			return;
 		}
 		temp = temp->next;
 	}
-	cout << "Enter printer name: " << endl;
-	cin >> newNode->name;
-	cout << "Enter printer status: " << endl;
-	cin >> newNode->status;
 	newNode->next = nullptr;
 	if (head == nullptr) {
 		head = newNode;
@@ -37,19 +32,16 @@ void insertprinter() {
 		}
 		temp->next = newNode;
 	}
-	cout << "Printer added successfully" << endl;
 }
-void deleteprinter() {
+bool PrinterList::deletePrinter(int printerID) {
 	if (head == nullptr) {
 		cout << "NO PRINTERS!" << endl;
 		return;
 	}
 	int id;
-	cout << "Enter printer id you want to delete: " << endl;
-	cin >> id;
-	printer* temp = head;
-	printer* prev = nullptr;
-	while (temp != nullptr && temp->id != id) {
+	PrinterNode* temp = head;
+	PrinterNode* prev = nullptr;
+	while (temp != nullptr && temp->printerID != id) {
 		prev = temp;
 		temp = temp->next;
 	}
@@ -64,37 +56,25 @@ void deleteprinter() {
 			prev->next = temp->next;
 		}
 		delete temp;
-		cout << "Printer deleted successfully " << endl;
 	}
 }
-void searchprinter() {
+Printer* PrinterList::searchPrinter(int printerID) {
 	int id;
-	cout << "Enter printer ID to search: " << endl;
-	cin >> id;
-	printer* temp = head;
+	PrinterNode* temp = head;
 	while (temp != nullptr) {
-		if (temp->id == id) {
-			cout << "Printer found!" << endl;
-			cout << "ID:" << temp->id << endl;
-			cout << "Name: " << temp->name << endl;
-			cout << "Status: " << temp->status << endl;
+		if (temp->printerID == id) {
 			return;
 		}
 		temp = temp->next;
 	}
-	cout << "Printer not found;" << endl;
 }
-void displayprinter() {
+void displayPrinter() {
 	if (head == nullptr) {
 		cout << "NO PRINTERS!" << endl;
 		return;
 	}
-	printer* temp = head;
-	cout << "=====All printers=====" << endl;
+	PrinterNode* temp = head;
 	while (temp != nullptr) {
-		cout << "Printer ID: " << temp->id << endl;
-		cout << "Printer name: " << temp->name << endl;
-		cout << "Printer status: " << temp->status << endl;
 		temp = temp->next;
 	}
 }
