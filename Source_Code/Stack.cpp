@@ -63,14 +63,15 @@ void JobStack::pop(PrintJob& removedJob) {
 
 
 //peek
-void JobStack::peek(PrintJob& job) const {
+bool JobStack::peek(PrintJob& job) const {
 
 	if (isEmpty()) {
 
-		return;
+		return false;
 	}
 
 	job = top->data;
+	return true;
 }
 
 

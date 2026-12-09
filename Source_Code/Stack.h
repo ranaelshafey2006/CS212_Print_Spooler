@@ -24,7 +24,7 @@ public:
 	bool isEmpty() const;
 	void push(const PrintJob& job);       
 	void pop(PrintJob& removedJob);       // check isEmpty() first
-	void peek(PrintJob& job) const;       // check isEmpty() first
+	bool peek(PrintJob& job) const;       // check isEmpty() first
 	int size() const;
 	void display() const;                 // latest first
 	
