@@ -8,7 +8,7 @@ private:
 
 	struct Node {
 		PrintJob data;
-		Node* next;
+		Node* next = nullptr;
 	};
 
 	Node* top;
@@ -24,7 +24,7 @@ public:
 	bool isEmpty() const;
 	void push(const PrintJob& job);       
 	void pop(PrintJob& removedJob);       // check isEmpty() first
-	bool peek(PrintJob& job) const;       // check isEmpty() first
+	bool peek(PrintJob& job) const;       // false if empty
 	int size() const;
 	void display() const;                 // latest first
 	

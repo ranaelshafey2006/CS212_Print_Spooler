@@ -91,7 +91,7 @@ void JobStack::display() const {
 
 	Node* current = top;
 
-	cout << "Recently Printed Jobs: " << endl;
+	cout << "Recently Printed Jobs" << endl;
 
 	while (current != nullptr) {
 
