@@ -111,19 +111,24 @@ void JobQueue::displayQueue() const
 {
     if (isEmpty())
     {
-        cout << "Queue is empty, nothing to display.\n";
+        cout << "No watinng print jobs! c\n";
         return;
     }
-    cout << "Waiting print jobs: " << count << "\n";
+    cout << "========== Waiting print jobs ========== " << count << "\n";
     QueueNode* current = frontNode;
     int pos = 1;
     while (current != nullptr)
     {
-        cout << pos << ") ID: " << current->data.jobID << "\n";
-        cout << "   File: " << current->data.fileName << "\n";
-        cout << "   Pages: " << current->data.numberOfPages << "\n";
+        cout << pos << "Job ID: " << current->data.jobID << "\n";
+        cout << "   File Name: "<<current->data.fileName << "\n";
+        cout << " Number of Pages: " << current->data.numberOfPages << "\n";
+        cout << "User Name: " << current->data.userName << "\n";
         cout << "   Status: " << current->data.status << "\n";
-        current = current->next;
+        if (current->next != nullptr) {
+            cout << "\n---------------------------------\n\n";
+            current = current->next;
+        }
+        
         pos++;
     }
 }
