@@ -91,6 +91,9 @@ int JobQueue::removeByID(int jobID)
 
 int JobQueue::copyToArray(PrintJob arr[], int maxSize) const
 {
+    if (arr == nullptr || maxSize <= 0)
+        return 0;
+
     int copied = 0;
     QueueNode* current = frontNode;
 
@@ -100,6 +103,7 @@ int JobQueue::copyToArray(PrintJob arr[], int maxSize) const
         copied++;
         current = current->next;
     }
+
     return copied;
 }
 
