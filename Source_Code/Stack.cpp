@@ -84,6 +84,7 @@ int JobStack::size() const {
 //Display
 void JobStack::display() const {
 
+
 	if (isEmpty()) {
 		cout << "No Printed jobs yet!" << endl;
 		return;
@@ -91,17 +92,17 @@ void JobStack::display() const {
 
 	Node* current = top;
 
-	cout << "Recently Printed Jobs" << endl;
+	cout << "========== Printed Jobs ==========" << endl << endl;
 
 	while (current != nullptr) {
 
 		cout << "Job ID: " << current->data.jobID << endl;
 		cout << "File Name: " << current->data.fileName << endl;
-		cout << "User Name: " << current->data.userName << endl;
 		cout << "Number of pages: " << current->data.numberOfPages << endl;
-		cout << "Status: " << current->data.status << endl;
+		cout << "User Name: " << current->data.userName << endl;
+		cout << "Status: Completed" << endl << endl;
 
-		cout << "--------------------" << endl;
+		cout << "----------------------------------" << endl << endl;
 
 		current = current->next;
 	}
