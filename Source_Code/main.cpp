@@ -1,5 +1,6 @@
 #include<iostream>
 #include<string>
+#include<limits>
 
 
 #include"PrintJob.h"
@@ -17,8 +18,6 @@ int main() {
     JobBST jobTree;
     PrinterList printers;
 
-    PrintJob currentJob{};
-    bool isPrinting = false;
 
     int choice;
     do
@@ -41,9 +40,9 @@ int main() {
 
         switch (choice)
         {
+            // Add New Print Job
         case 1:
         {
-            // Add New Print Job
 
             PrintJob job{};
 
@@ -51,13 +50,15 @@ int main() {
             cin >> job.jobID;
 
             cout << "\nEnter File Name: ";
-            cin >> job.fileName;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            getline(cin, job.fileName);
 
             cout << "\nEnter Number of pages: ";
             cin >> job.numberOfPages;
 
             cout << "\nEnter User name: ";
-            cin >> job.userName;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            getline(cin, job.userName);
 
 
             // validation
@@ -102,26 +103,18 @@ int main() {
            
             break;
         }
+        // Process Next Print Job
         case 2:
         {
 
-            // Process Next Print Job
-
-            // 1. Check if another job is printing
-            if (isPrinting)
-            {
-                cout << "Another job is already printing!" << endl;
-                break;
-            }
-
-            // 2. Check if the queue is empty
+            // 1. Check if the queue is empty
             if (waitingJobs.isEmpty()) 
             {
                 cout << "No waiting jobs to process!" << endl;
                 break;
             }
 
-            // 3. Check if a printer is available
+            // 2. Check if a printer is available
            
             // We used Printer* because the function returns a pointer to the printer itself.
             Printer* availablePrinter = printers.getFirstAvailable();
@@ -133,66 +126,398 @@ int main() {
             }
 
            
-            // Pull the first job from the queue
-
+            // 3. Get the next job without removing it
             PrintJob job{};
 
+
+            if (!waitingJobs.front(job))
+            {
+                cout << "Failed to retrieve the next print job!" << endl;
+                break;
+            }
+
+            // 4. Find the job in the BST
+            PrintJob* storedJob = jobTree.searchJob(job.jobID);
+
+
+            if (storedJob == nullptr) 
+            {
+                cout << "Job not found in the BST!" << endl;
+                break;
+            }
+
+            // 5. Remove the job from the queue
             if (!waitingJobs.dequeue(job))
             {
                 cout << "Failed to retrieve the next print job!" << endl;
                 break;
             }
 
-            // Assigning the printer and updating the job status
-
-            currentJob = job;
-            currentJob.status = "Printing";
-            currentJob.printerID = availablePrinter->printerID;
+            // 6. Assign the job to the available printer
+            job.status = "Printing";
+            job.printerID = availablePrinter->printerID;
 
 
             availablePrinter->status = "Busy";
+            availablePrinter->currentJobID = job.jobID;
 
-            isPrinting = true;
 
-            // looking for the version stored in the BST in order to update its data.
-            PrintJob* storedJob = jobTree.searchJob(currentJob.jobID);
-
-            if (storedJob != nullptr)
-            {
-                storedJob->status = currentJob.status;
-                storedJob->printerID = currentJob.printerID;
-            }
+            // 7. Update the job stored in the BST
+            storedJob->status = "Printing";
+            storedJob->printerID = availablePrinter->printerID;
 
 
             cout << "Job is now printing!" << endl;
-            cout << "Job ID: " << currentJob.jobID << endl;
-            cout << "Printer ID: " << currentJob.printerID << endl;
- 
+            cout << "Job ID: " << job.jobID << endl;
+            cout << "Printer ID: " << availablePrinter->printerID << endl;
+
 
             break;
         }
-        case 3:
-            cout << "Finish Current Print Job" << endl;
+        // Finish Current Print Job
+        case 3: 
+        {
+             
+             // 1. Get the Printer ID from the user
+            int printerID;
 
+            cout << "\nEnter Printer ID: ";
+            cin >> printerID;
+
+            // 2. Search for the Printer in the Linked List
+            Printer* printer = printers.searchPrinter(printerID);
+
+            // Check if the Printer exists
+            if (printer == nullptr)
+            {
+                cout << "Printer not found!" << endl;
+                break;
+            }
+
+            // 3. Check if the Printer is currently printing a job
+            if (printer->status != "Busy" || printer->currentJobID == 0) 
+            {
+                cout << "No job is currently printing on this printer!" << endl;
+                break;
+            }
+
+
+            // 4. Search for the Current Job in the BST
+
+            // We use a pointer to modify the original Job stored in the BST, not just a copy.
+            PrintJob* storedJob = jobTree.searchJob(printer->currentJobID);
+
+            // Check if the Job exists
+            if (storedJob == nullptr)
+            {
+                cout << "Job not found in the BST!" << endl;
+                break;
+            }
+
+
+            // 5. Update the Job status in BST to Completed
+            storedJob->status = "Completed";
+
+
+            // 6. Push the completed Job into the Stack
+            printedJobs.push(*storedJob);
+
+
+            // 7. Make the Printer available again
+            printer->status = "Available";
+            printer->currentJobID = 0;
+
+
+            // 8. Display completion message
+            cout << "Print Job completed successfully!" << endl;
+            cout << "Job ID: " << storedJob->jobID << endl;
+            cout << "Printer ID: " << printer->printerID << endl;
+
+
+            break;
+        }
+        // Cancel Print Job
         case 4:
-            cout << "Cancel Print Job" << endl;
-            break;
+        {
 
-        case 5:
-            cout << "Search for a Print Job" << endl;
-            break;
+            // 1. Get the Job ID from the user
+            int jobID;
 
+
+            cout << "\nEnter Job ID: ";
+            cin >> jobID;
+
+            // 2. Search for the Job in the BST
+            PrintJob* storedJob = jobTree.searchJob(jobID);
+
+            // Check if the Job exists
+            if (storedJob == nullptr)
+            {
+                cout << "Job not found!" << endl;
+                break;
+            }
+
+            // 3. Check the Job status
+
+            // 4. Remove the waiting job from the Queue
+            if (storedJob->status == "Waiting")
+            {
+                if (waitingJobs.removeByID(jobID))
+                {
+                    storedJob->status = "Cancelled";
+
+                    cout << "Print Job cancelled successfully!" << endl;
+                    cout << "Job ID: " << jobID << endl;
+                }
+                else 
+                {
+                    cout << "Failed to remove the Job from the Queue!" << endl;
+                }
+            }
+            // 5. Find the Printer assigned to this Job
+            else if (storedJob->status == "Printing")
+            {
+                Printer* printer = printers.searchPrinter(storedJob->printerID);
+
+
+                // Check if the Printer exists and is printing this Job
+                if (printer == nullptr || printer->currentJobID != jobID) 
+                {
+                    cout << "Printer information is inconsistent!" << endl;
+                    break;
+                }
+
+                // 6. Release the Printer
+                printer->status = "Available";
+                printer->currentJobID = 0;
+
+                // 7. Update the Job status
+                storedJob->status = "Cancelled";
+                storedJob->printerID = 0;
+
+
+                cout << "Print Job cancelled successfully!" << endl;
+                cout << "Job ID: " << jobID << endl;
+                cout << "Printer ID: " << printer->printerID << endl;
+            }
+            else if (storedJob->status == "Completed")
+            {
+                cout << "Cannot cancel a completed job!" << endl;
+            }
+            else if (storedJob->status == "Cancelled") 
+            {
+                cout << "This job has already been cancelled!" << endl;
+            }
+            else 
+            {
+                cout << "Invalid Job status!" << endl;
+            }
+
+            break;
+        }
+        // Search for a Print Job
+        case 5: 
+        {
+
+            // 1. Get the Job ID from the user
+            int jobID;
+
+            cout << "\nEnter Job ID: ";
+            cin >> jobID;
+
+            // 2. Search for the Job in the BST
+            PrintJob* storedJob = jobTree.searchJob(jobID);
+
+
+            // Check if the Job exists
+            if (storedJob == nullptr) 
+            {
+                cout << "Job not found!" << endl;
+                break;
+            }
+
+            // 3. Display the Job information
+            cout << "\nJob ID: " << storedJob->jobID << endl;
+            cout << "File Name: " << storedJob->fileName << endl;
+            cout << "Number of Pages: " << storedJob->numberOfPages << endl;
+            cout << "User Name: " << storedJob->userName << endl;
+            cout << "Status: " << storedJob->status << endl;
+            cout << "Printer ID: " << storedJob->printerID << endl;
+
+            break;
+        }
+        // Display Waiting Print Jobs
         case 6:
-            cout << "Display waiting Print Jobs" << endl;
+        {
+
+
+            // 2. Display the Queue
+            waitingJobs.displayQueue();
+
             break;
+        }
+            
 
         case 7:
-            cout << "Display Printed Jobs" << endl;
-            break;
+        {
+            // Display Printed Jobs
 
-        case 8:
-            cout << "Manage Printers" << endl;
+            printedJobs.display();
+
             break;
+        }
+        // Manage Printers
+        case 8:
+        {
+            int printerChoice;
+
+            do 
+            {
+                cout << "\n========== Manage Printers ==========" << endl;
+                cout << "\nTotal Printers: " << printers.size() << endl;
+
+
+                if (printers.isEmpty()) 
+                {
+                    cout << "No printers available." << endl;
+                }
+
+                cout << "\n1. Add Printer" << endl;
+                cout << "2. Remove Printer" << endl;
+                cout << "3. search for Printers" << endl;
+                cout << "4. Display All Printers" << endl;
+                cout << "5. Back to Main Menu" << endl;
+
+                cout << "\nEnter your choice: ";
+                cin >> printerChoice;
+
+
+                switch (printerChoice) 
+                {
+                    // Add Printer
+                case 1:
+                {
+                    // 1. Create a new Printer
+                    Printer printer{};
+
+
+                    // 2. Get Printer ID
+                    cout << "\nEnter Printer ID: ";
+                    cin >> printer.printerID;
+
+
+                    // 3. Get Printer Name
+                    cout << "enter Printer Name: ";
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    getline(cin, printer.printerName);
+
+                    // 4. Validate the Printer ID
+                    if (printer.printerID <= 0)
+                    {
+                        cout << "Invalid Printer ID! ID must be greater than 0." << endl;
+                        break;
+                    }
+
+                    // 5. Check if the Printer ID already exists
+                    if (printers.searchPrinter(printer.printerID) != nullptr)
+                    {
+                        cout << "This Printer ID already exists!" << endl;
+                        break;
+                    }
+
+                    // 6. Set the initial Printer status
+                    printer.status = "Available";
+                    printer.currentJobID = 0;
+
+                    // 7. Insert the Printer into the Linked List
+                    printers.insertPrinter(printer);
+
+                    cout << "Printer added successfully!" << endl;
+                    break;
+                }
+                // Remove Printer
+                case 2:
+                {
+                    // 1. Get the Printer ID
+                    int printerID;
+
+                    cout << "\nEnter Printer ID: ";
+                    cin >> printerID;
+
+                    // 2. Search for the Printer in the Linked List
+                    Printer* printer = printers.searchPrinter(printerID);
+
+                    // Check if the Printer exists
+                    if (printer == nullptr)
+                    {
+                        cout << "Printer not found!" << endl;
+                        break;
+                    }
+
+                    // 3. Check if the Printer is currently Busy
+                    if (printer->status == "Busy")
+                    {
+                        cout << "Cannot remove a Busy Printer!" << endl;
+                        break;
+                    }
+
+                    // 4. Delete the Printer from the Linked List
+                    printers.deletePrinter(printerID);
+
+                    cout << "Printer removed successfully!" << endl;
+
+                    break;
+                }
+                // Search for Printer
+                case 3:
+                {
+
+                    // 1. Get the Printer ID
+                    int printerID;
+
+                    cout << "\nEnter Printer ID: ";
+                    cin >> printerID;
+
+                    // 2. Search for the Printer in the Linked List
+                    Printer* printer = printers.searchPrinter(printerID);
+
+                    // Check if the Printer exists
+                    if (printer == nullptr)
+                    {
+                        cout << "Printer not found!" << endl;
+                        break;
+                    }
+
+                    // 3. Display the Printer information
+                    cout << "\n========== Printer Information ==========" << endl;
+                    cout << "\nPrinter ID: " << printer->printerID << endl;
+                    cout << "Printer Name: " << printer->printerName << endl;
+                    cout << "Printer Status: " << printer->status << endl;
+                    cout << "Current Job ID: " << printer->currentJobID << endl;
+
+                    cout << "\n-----------------------------" << endl;
+                    break;
+                }
+                // Display all Printers
+                case 4:
+                {
+
+                    printers.displayPrinters();
+                    break;
+                }
+                case 5:
+                    // Back to Main Menu
+                    break;
+                default:
+                    cout << "Invalid choice! Please try again." << endl;
+
+                }
+
+            } while (printerChoice != 5);
+
+            break;
+        }
+           
 
         case 9:
             cout << "Display All Print Jobs" << endl;
