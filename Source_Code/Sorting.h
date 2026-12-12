@@ -2,7 +2,8 @@
 #define SORTING_H
 
 #include "PrintJob.h"
+#include "Queue.h"
 
-// The sorting/searching functions are declared here by their owner
+int sortWaitingJobs(const JobQueue& queue, PrintJob arr[]);
 
 #endif
