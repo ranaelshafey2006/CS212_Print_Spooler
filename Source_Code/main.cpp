@@ -830,7 +830,8 @@ void sortAndDisplayWaitingJobs(const JobQueue& waitingJobs)
 
 }
 
-int main() {
+int main()
+{
 
     JobQueue waitingJobs;
     JobStack printedJobs;
