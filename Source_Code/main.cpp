@@ -8,6 +8,7 @@
 #include"Queue.h"
 #include"Stack.h"
 #include"JobBST.h"
+#include"Sorting.h"
 #include"PrinterList.h"
 
 using namespace std;
@@ -68,7 +69,8 @@ int main() {
         cout << "9. Manage Printers"<<endl;
         cout << "10. Display All Print Jobs" << endl;
         cout << "11. Remove Cancelled Job Record" << endl;
-        cout << "12. Exit" << endl;
+        cout << "12. Sort Waiting Jobs by Number of Pages" << endl;
+        cout << "13. Exit" << endl;
 
         cout << "\nEnter your choice: ";
         if (!getValidNumber(choice))
@@ -875,8 +877,33 @@ int main() {
 
             break;
         }
-
+            // Sort Waiting Jobs
         case 12:
+        {
+            PrintJob sortedJobs[MAX_JOBS];
+
+            int count = sortWaitingJobs(waitingJobs, sortedJobs);
+
+            if (count > 0)
+            {
+                cout << "\n========== Waiting Jobs Sorted by Number of Pages ==========\n";
+
+                for (int i = 0; i < count; i++)
+                {
+                    cout << "\nJob ID: " << sortedJobs[i].jobID << endl;
+                    cout << "File Name: " << sortedJobs[i].fileName << endl;
+                    cout << "User Name: " << sortedJobs[i].userName << endl;
+                    cout << "Number of Pages: " << sortedJobs[i].numberOfPages << endl;
+                    cout << "Status: " << sortedJobs[i].status << endl;
+                    cout << "Printer ID: " << sortedJobs[i].printerID << endl;
+                    cout << "\n--------------------------------\n";
+                }
+            }
+
+            break;
+        }
+        
+        case 13:
             cout << "Exiting Program..." << endl;
             break;
 
@@ -885,7 +912,7 @@ int main() {
         }
 
 
-    } while (choice != 12);
+    } while (choice != 13);
 
     return 0;
 
