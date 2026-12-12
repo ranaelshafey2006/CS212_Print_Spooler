@@ -119,15 +119,11 @@ void JobQueue::displayQueue() const
     while (current != nullptr)
     {
         cout << "Job ID: " << current->data.jobID << "\n";
-        cout << "File Name: "<<current->data.fileName << "\n";
+        cout << "File Name: " << current->data.fileName << "\n";
         cout << "Number of Pages: " << current->data.numberOfPages << "\n";
         cout << "User Name: " << current->data.userName << "\n";
         cout << "Status: " << current->data.status << "\n";
         cout << "\n----------------------------------\n\n";
-        if (current->next != nullptr) {
-            
-            current = current->next;
-        }
-       
+        current = current->next;
     }
-}
+}    
